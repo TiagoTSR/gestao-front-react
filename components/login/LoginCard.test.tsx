@@ -3,10 +3,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LoginCard } from './LoginCard';
 import { AuthProvider } from '../../context/AuthContext';
-import axios from 'axios';
+import { api } from '../../services/api';
 
-vi.mock('axios');
-const mockedAxios = vi.mocked(axios, true);
+vi.mock('../../services/api', () => ({ api: { post: vi.fn() } }));
+const mockedAxios = vi.mocked(api, true);
 
 const mockPush = vi.fn();
 vi.mock('next/navigation', () => ({

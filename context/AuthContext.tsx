@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import axios from 'axios';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import { api } from '../services/api';
 
 export interface UsuarioLogado {
   nome: string;
@@ -23,9 +23,8 @@ export interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [usuario, setUsuario] = useState<UsuarioLogado | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
@@ -53,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCarregando(false);
   }, []);
 
-  const login = async (email: string, pass: string) => {
-    const { data } = await axios.post(`${API_URL}/login`, {
+  const login = useCallback(async (email: string, pass: string) => {
+    const { data } = await api.post('/login', {
       email: email.trim(),
       senha: pass.trim(),
     });
@@ -76,9 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.access_token);
     setRefreshToken(data.refresh_token || null);
     setUsuario(usuarioObj);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     // 1. Limpa imediatamente o storage local e estado no cliente
     if (typeof window !== 'undefined') {
       localStorage.removeItem('access_token');
@@ -91,28 +90,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(null);
 
     // 2. Notifica o backend em segundo plano de forma silenciosa
-    axios.post(`${API_URL}/auth/logout`).catch(() => {
+    api.post('/auth/logout').catch(() => {
       // Ignora erro de rede no logout
     });
-  };
+  }, []);
 
-  const temPermissao = (permissao: string): boolean => {
+  const temPermissao = useCallback((permissao: string): boolean => {
     return usuario?.permissoes?.includes(permissao) ?? false;
-  };
+  }, [usuario]);
+
+  const contextValue = useMemo(() => ({
+    usuario,
+    nomeUsuario: usuario ? usuario.nome || usuario.email : null,
+    token,
+    refreshToken,
+    estaAutenticado: !!token && !!usuario,
+    carregando,
+    login,
+    logout,
+    temPermissao,
+  }), [usuario, token, refreshToken, carregando, login, logout, temPermissao]);
 
   return (
     <AuthContext.Provider
-      value={{
-        usuario,
-        nomeUsuario: usuario ? usuario.nome || usuario.email : null,
-        token,
-        refreshToken,
-        estaAutenticado: !!token && !!usuario,
-        carregando,
-        login,
-        logout,
-        temPermissao,
-      }}
+      value={contextValue}
     >
       {children}
     </AuthContext.Provider>
