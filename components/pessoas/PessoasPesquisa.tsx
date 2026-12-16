@@ -11,6 +11,10 @@ import { Toast } from 'primereact/toast';
 import { Pessoa, PageResult } from '@/models';
 import { PessoaService } from '@/services';
 
+const estadoBodyTemplate = (row: Pessoa) => (
+  <div className="text-center">{row.endereco?.estado || '-'}</div>
+);
+
 export function PessoasPesquisa() {
   const router = useRouter();
   const toast = useRef<Toast>(null);
@@ -53,13 +57,13 @@ export function PessoasPesquisa() {
   );
 
   useEffect(() => {
-    carregarPessoas(pagina, linhas);
+    void carregarPessoas(pagina, linhas);
   }, [carregarPessoas, pagina, linhas]);
 
-  const handlePesquisar = (e: React.FormEvent) => {
+  const handlePesquisar = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPagina(0);
-    carregarPessoas(0, linhas);
+    void carregarPessoas(0, linhas);
   };
 
   const handleLimpar = () => {
@@ -105,7 +109,7 @@ export function PessoasPesquisa() {
         detail: 'Pessoa excluída com sucesso!',
         life: 3000,
       });
-      carregarPessoas(pagina, linhas);
+      void carregarPessoas(pagina, linhas);
     } catch (error) {
       console.error('Erro ao excluir pessoa:', error);
       toast.current?.show({
@@ -120,18 +124,15 @@ export function PessoasPesquisa() {
   const statusBodyTemplate = (rowData: Pessoa) => {
     const isAtivo = rowData.ativo;
     return (
-      <a
-        href="javascript:void(0)"
-        onClick={(e) => {
-          e.preventDefault();
-          alternarStatus(rowData);
-        }}
+      <button
+        type="button"
+        onClick={() => { void alternarStatus(rowData); }}
         className={isAtivo ? 'status-ativo' : 'status-inativo'}
         data-pr-tooltip={isAtivo ? 'Clique para desativar' : 'Clique para ativar'}
         data-pr-position="top"
       >
         {isAtivo ? 'Ativo' : 'Inativo'}
-      </a>
+      </button>
     );
   };
 
@@ -251,9 +252,7 @@ export function PessoasPesquisa() {
             <Column
               field="endereco.estado"
               header="Estado"
-              body={(row: Pessoa) => (
-                <div className="text-center">{row.endereco?.estado || '-'}</div>
-              )}
+              body={estadoBodyTemplate}
               style={{ width: '120px' }}
             />
             <Column

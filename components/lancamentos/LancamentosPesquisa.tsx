@@ -11,6 +11,21 @@ import { Toast } from 'primereact/toast';
 import { Lancamento, PageResult } from '@/models';
 import { LancamentoService } from '@/services';
 
+const formatarData = (dataIso?: string | null) => {
+  if (!dataIso) return '-';
+  const partes = dataIso.split('-');
+  if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  return dataIso;
+};
+
+const vencimentoBodyTemplate = (row: Lancamento) => (
+  <div className="text-center">{formatarData(row.data_vencimento)}</div>
+);
+
+const pagamentoBodyTemplate = (row: Lancamento) => (
+  <div className="text-center">{formatarData(row.data_pagamento)}</div>
+);
+
 export function LancamentosPesquisa() {
   const router = useRouter();
   const toast = useRef<Toast>(null);
@@ -57,13 +72,13 @@ export function LancamentosPesquisa() {
   );
 
   useEffect(() => {
-    carregarLancamentos(pagina, linhas);
+    void carregarLancamentos(pagina, linhas);
   }, [carregarLancamentos, pagina, linhas]);
 
-  const handlePesquisar = (e: React.FormEvent) => {
+  const handlePesquisar = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPagina(0);
-    carregarLancamentos(0, linhas);
+    void carregarLancamentos(0, linhas);
   };
 
   const handleLimpar = () => {
@@ -85,7 +100,7 @@ export function LancamentosPesquisa() {
         detail: 'Lançamento excluído com sucesso!',
         life: 3000,
       });
-      carregarLancamentos(pagina, linhas);
+      void carregarLancamentos(pagina, linhas);
     } catch (error) {
       console.error('Erro ao excluir lançamento:', error);
       toast.current?.show({
@@ -99,16 +114,6 @@ export function LancamentosPesquisa() {
 
   const formatarMoeda = (valor: number) => {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  };
-
-  const formatarData = (dataIso?: string | null) => {
-    if (!dataIso) return '-';
-    // Se vier no formato yyyy-mm-dd
-    const partes = dataIso.split('-');
-    if (partes.length === 3) {
-      return `${partes[2]}/${partes[1]}/${partes[0]}`;
-    }
-    return dataIso;
   };
 
   const valorBodyTemplate = (rowData: Lancamento) => {
@@ -178,9 +183,10 @@ export function LancamentosPesquisa() {
 
           <div className="field col-12 flex flex-column md:flex-row md:align-items-end justify-content-between gap-3">
             <div className="flex flex-column gap-2">
-              <label className="font-semibold text-700 block">Vencimento</label>
+              <label htmlFor="vencimento-de" className="font-semibold text-700 block">Vencimento</label>
               <div className="flex align-items-center gap-2">
                 <InputText
+                  id="vencimento-de"
                   type="date"
                   value={dataVencimentoDe}
                   onChange={(e) => setDataVencimentoDe(e.target.value)}
@@ -188,6 +194,7 @@ export function LancamentosPesquisa() {
                 />
                 <span className="text-500 font-semibold">até</span>
                 <InputText
+                  aria-label="Vencimento até"
                   type="date"
                   value={dataVencimentoAte}
                   onChange={(e) => setDataVencimentoAte(e.target.value)}
@@ -258,17 +265,13 @@ export function LancamentosPesquisa() {
             <Column
               field="data_vencimento"
               header="Vencimento"
-              body={(row: Lancamento) => (
-                <div className="text-center">{formatarData(row.data_vencimento)}</div>
-              )}
+              body={vencimentoBodyTemplate}
               style={{ width: '140px' }}
             />
             <Column
               field="data_pagamento"
               header="Pagamento"
-              body={(row: Lancamento) => (
-                <div className="text-center">{formatarData(row.data_pagamento)}</div>
-              )}
+              body={pagamentoBodyTemplate}
               style={{ width: '140px' }}
             />
             <Column

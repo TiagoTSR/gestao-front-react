@@ -111,14 +111,14 @@ describe('Navbar', () => {
     expect(drawer).not.toHaveClass('navbar-menu-aberto');
   });
 
-  it('deve realizar logout ao clicar no link de logout', () => {
+  it('deve realizar logout ao clicar no botão de logout', () => {
     renderComponent();
     const toggleButton = screen.getByRole('button', { name: /alternar menu de navegação/i });
 
     // Abre o menu
     fireEvent.click(toggleButton);
 
-    const linkLogout = screen.getByRole('link', { name: /logout/i });
+    const linkLogout = screen.getByRole('button', { name: /logout/i });
     fireEvent.click(linkLogout);
 
     expect(mockPush).toHaveBeenCalledWith('/login');

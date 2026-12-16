@@ -7,7 +7,7 @@ import { InputMask } from 'primereact/inputmask';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import { Message } from '../message/Message';
-import { PessoaForm, CriarPessoaRequest, AtualizarPessoaRequest } from '@/models';
+import { PessoaForm, AtualizarPessoaRequest } from '@/models';
 import { PessoaService } from '@/services';
 
 const FORM_INICIAL: PessoaForm = {
@@ -28,13 +28,13 @@ interface PessoaCadastroProps {
   onVoltar?: () => void;
 }
 
-export function PessoaCadastro({ idProp, onSalvar, onVoltar }: PessoaCadastroProps) {
+export function PessoaCadastro({ idProp, onSalvar, onVoltar }: Readonly<PessoaCadastroProps>) {
   const router = useRouter();
   const params = useParams();
   const toast = useRef<Toast>(null);
 
   const pessoaId = idProp ?? (params?.id ? Number(params.id) : undefined);
-  const editando = Boolean(pessoaId && !isNaN(pessoaId));
+  const editando = Boolean(pessoaId && !Number.isNaN(pessoaId));
 
   const [pessoa, setPessoa] = useState<PessoaForm>(FORM_INICIAL);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -62,7 +62,7 @@ export function PessoaCadastro({ idProp, onSalvar, onVoltar }: PessoaCadastroPro
           cep: p.endereco?.cep || '',
           cidade: p.endereco?.cidade || '',
           estado: p.endereco?.estado || '',
-          ativo: p.ativo !== undefined ? p.ativo : true,
+          ativo: p.ativo ?? true,
         });
       } catch (error) {
         console.error('Erro ao buscar pessoa por ID:', error);
@@ -77,7 +77,7 @@ export function PessoaCadastro({ idProp, onSalvar, onVoltar }: PessoaCadastroPro
       }
     }
 
-    carregarDadosPessoa();
+    void carregarDadosPessoa();
   }, [editando, pessoaId]);
 
   const markTouched = (field: string) => {
@@ -110,7 +110,7 @@ export function PessoaCadastro({ idProp, onSalvar, onVoltar }: PessoaCadastroPro
     errors.estadoRequired ||
     errors.estadoMinLength;
 
-  const salvar = async (e: React.FormEvent) => {
+  const salvar = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(true);
 

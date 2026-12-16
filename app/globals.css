@@ -33,6 +33,10 @@ body {
 }
 
 .status-ativo {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
   color: #10b981;
   font-weight: 600;
   text-decoration: none;
@@ -46,6 +50,10 @@ body {
 }
 
 .status-inativo {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
   color: #ef4444;
   font-weight: 600;
   text-decoration: none;
@@ -99,6 +107,9 @@ body {
 
 /* Fundo escuro atrás do menu lateral */
 .navbar-backdrop {
+  border: 0;
+  width: 100%;
+  cursor: pointer;
   position: fixed;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.5);
@@ -158,7 +169,8 @@ body {
   flex-grow: 1;
 }
 
-.navbar-menu-items li a {
+.navbar-menu-items li a,
+.navbar-menu-items li button {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -170,11 +182,22 @@ body {
   transition: all 0.2s ease;
 }
 
-.navbar-menu-items li a i {
+.navbar-menu-items li button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.navbar-menu-items li a i,
+.navbar-menu-items li button i {
   font-size: 1.1rem;
 }
 
-.navbar-menu-items li a:hover {
+.navbar-menu-items li a:hover,
+.navbar-menu-items li button:hover {
   color: #ffffff;
   background-color: #334155;
   padding-left: 1.5rem;
@@ -185,7 +208,7 @@ body {
   border-top: 1px solid #334155;
 }
 
-.navbar-menu-items .item-logout a:hover {
+.navbar-menu-items .item-logout button:hover {
   color: #f87171;
 }
 

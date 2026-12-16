@@ -47,13 +47,13 @@ interface LancamentoCadastroProps {
   onVoltar?: () => void;
 }
 
-export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCadastroProps) {
+export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: Readonly<LancamentoCadastroProps>) {
   const router = useRouter();
   const params = useParams();
   const toast = useRef<Toast>(null);
 
   const lancamentoId = idProp ?? (params?.id ? Number(params.id) : undefined);
-  const editando = Boolean(lancamentoId && !isNaN(lancamentoId));
+  const editando = Boolean(lancamentoId && !Number.isNaN(lancamentoId));
 
   const [lancamento, setLancamento] = useState<LancamentoFormState>(FORM_INICIAL);
   const [categorias, setCategorias] = useState<{ label: string; value: number }[]>([]);
@@ -96,7 +96,7 @@ export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCad
       }
     }
 
-    carregarDropdowns();
+    void carregarDropdowns();
   }, []);
 
   // Carrega dados do lançamento quando estiver em modo de edição
@@ -110,6 +110,8 @@ export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCad
       setCarregando(true);
       try {
         const dados = await LancamentoService.buscarPorId(lancamentoId!);
+        const categoriaLegada = (dados as any).categoria_id ? Number((dados as any).categoria_id) : null;
+        const pessoaLegada = (dados as any).pessoa_id ? Number((dados as any).pessoa_id) : null;
         setLancamento({
           id: dados.id,
           tipo: dados.tipo || 'DESPESA',
@@ -120,19 +122,15 @@ export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCad
             ? new Date(dados.data_pagamento + 'T00:00:00')
             : null,
           descricao: dados.descricao || '',
-          valor: typeof dados.valor === 'string' ? parseFloat(dados.valor) : dados.valor,
+          valor: typeof dados.valor === 'string' ? Number.parseFloat(dados.valor) : dados.valor,
           categoriaId:
             dados.categoria?.id !== undefined && dados.categoria?.id !== null
               ? Number(dados.categoria.id)
-              : (dados as any).categoria_id
-              ? Number((dados as any).categoria_id)
-              : null,
+              : categoriaLegada,
           pessoaId:
             dados.pessoa?.id !== undefined && dados.pessoa?.id !== null
               ? Number(dados.pessoa.id)
-              : (dados as any).pessoa_id
-              ? Number((dados as any).pessoa_id)
-              : null,
+              : pessoaLegada,
           observacao: dados.observacao || '',
         });
       } catch (error) {
@@ -148,7 +146,7 @@ export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCad
       }
     }
 
-    carregarDadosLancamento();
+    void carregarDadosLancamento();
   }, [editando, lancamentoId]);
 
   const formatarDataParaIso = (data: Date | null): string => {
@@ -159,7 +157,7 @@ export function LancamentoCadastro({ idProp, onSalvar, onVoltar }: LancamentoCad
     return `${ano}-${mes}-${dia}`;
   };
 
-  const salvar = async (e: React.FormEvent) => {
+  const salvar = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log('Salvando lançamento:', lancamento);
 

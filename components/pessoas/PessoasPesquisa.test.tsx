@@ -99,7 +99,7 @@ describe('PessoasPesquisa', () => {
     expect(await screen.findByText('Carla Souza')).toBeInTheDocument();
   });
 
-  it('deve alternar status ao clicar no link de status da tabela', async () => {
+  it('deve alternar status ao clicar no botão de status da tabela', async () => {
     renderComponente();
 
     const nomeManoel = await screen.findByText('Manoel Pinheiro');
@@ -107,7 +107,7 @@ describe('PessoasPesquisa', () => {
 
     const linkStatus = nomeManoel
       .closest('tr')
-      ?.querySelector('a') as HTMLElement;
+      ?.querySelector('button') as HTMLElement;
 
     expect(linkStatus).toHaveClass('status-ativo');
     expect(linkStatus.textContent?.trim()).toBe('Ativo');

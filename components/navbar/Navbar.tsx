@@ -24,8 +24,7 @@ export function Navbar() {
     setExibindoMenu(false);
   };
 
-  const handleLogout = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleLogout = () => {
     fecharMenu();
     logout();
     router.push('/login');
@@ -62,10 +61,12 @@ export function Navbar() {
 
       {/* Backdrop Escuro (fecha ao clicar fora) */}
       {exibindoMenu && (
-        <div
+        <button
+          type="button"
           className="navbar-backdrop"
           onClick={fecharMenu}
           data-testid="navbar-backdrop"
+          aria-label="Fechar navegação"
         />
       )}
 
@@ -102,10 +103,10 @@ export function Navbar() {
             </Link>
           </li>
           <li className="item-logout">
-            <a href="#" onClick={handleLogout}>
+            <button type="button" onClick={handleLogout}>
               <i className="pi pi-sign-out"></i>
               <span>Logout</span>
-            </a>
+            </button>
           </li>
         </ul>
       </aside>
