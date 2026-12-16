@@ -46,7 +46,7 @@ describe('LancamentoService', () => {
       },
     });
     expect(resultado).toEqual(mockResult);
-    expect(resultado.conteudo.length).toBe(1);
+    expect(resultado.conteudo).toHaveLength(1);
     expect(resultado.conteudo[0].descricao).toBe('Supermercado');
     expect(resultado.conteudo[0].valor).toBe(350.75);
   });

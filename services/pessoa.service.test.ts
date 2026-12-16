@@ -37,7 +37,7 @@ describe('PessoaService', () => {
       },
     });
     expect(resultado).toEqual(mockResult);
-    expect(resultado.conteudo.length).toBe(1);
+    expect(resultado.conteudo).toHaveLength(1);
     expect(resultado.conteudo[0].nome).toBe('João Silva');
   });
 

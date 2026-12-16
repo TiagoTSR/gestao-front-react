@@ -10,7 +10,7 @@ interface EditarLancamentoPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EditarLancamentoPage({ params }: EditarLancamentoPageProps) {
+export default async function EditarLancamentoPage({ params }: Readonly<EditarLancamentoPageProps>) {
   const { id } = await params;
   const idNumerico = id ? Number(id) : undefined;
 

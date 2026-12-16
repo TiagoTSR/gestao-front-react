@@ -7,7 +7,7 @@ export interface MessageProps {
   text: string;
 }
 
-export function Message({ error, text }: MessageProps) {
+export function Message({ error, text }: Readonly<MessageProps>) {
   if (!error) {
     return null;
   }

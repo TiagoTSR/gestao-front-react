@@ -24,7 +24,7 @@ describe('CategoriaService', () => {
 
     expect(api.get).toHaveBeenCalledWith('/categorias');
     expect(resultado).toEqual(mockCategorias);
-    expect(resultado.length).toBe(2);
+    expect(resultado).toHaveLength(2);
   });
 
   it('deve buscar categoria por ID (GET /categorias/1)', async () => {

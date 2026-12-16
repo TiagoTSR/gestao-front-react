@@ -10,7 +10,7 @@ interface EditarPessoaPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EditarPessoaPage({ params }: EditarPessoaPageProps) {
+export default async function EditarPessoaPage({ params }: Readonly<EditarPessoaPageProps>) {
   const { id } = await params;
   const idNumerico = id ? Number(id) : undefined;
 

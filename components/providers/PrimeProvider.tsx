@@ -7,7 +7,7 @@ interface PrimeProviderProps {
   children: React.ReactNode;
 }
 
-export function PrimeProvider({ children }: PrimeProviderProps) {
+export function PrimeProvider({ children }: Readonly<PrimeProviderProps>) {
   return (
     <PrimeReactProvider value={{ ripple: true }}>
       {children}
